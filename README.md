@@ -73,6 +73,17 @@ evaluation dates, number of windows and cost assumptions.
 Historical performance is not evidence of future returns. The fixed signal is
 an interpretable research baseline, not a trained production model.
 
+## Design polish
+
+A review pass against common "AI-generated look" tells, using the [unslop](https://github.com/heydamir/unslop) skill (CC-BY-4.0, by Damir Sokolovsky). Numbers, charts and the model are unchanged. What changed in `app.py`:
+
+- **Solid title.** The headline was gradient text. It is now one solid colour.
+- **Flat cards.** Metric cards use a flat background instead of a gradient.
+- **No glow on signals.** The up and down values no longer have a glow, and the live dot no longer pulses.
+- **Sentence-case labels.** Labels were uppercase with wide tracking. They are now normal case.
+
+Still to do: a browser review of the dashboard on desktop and phone.
+
 ## Live dashboard
 
 ```bash
