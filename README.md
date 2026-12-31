@@ -75,6 +75,7 @@ an interpretable research baseline, not a trained production model.
 
 ## Design polish
 
+- Compact top bar, score bar in place of the gauge, price axis with a live tag.
 - Emoji, hero paragraph and feature chips removed.
 - Flat background and cards, solid title, no glow or pulsing.
 - Title scales on phones; the signal gauge is no longer clipped.
