@@ -7,15 +7,15 @@ import streamlit as st
 
 from predictor import INTERVAL_MINUTES, fetch_snapshot
 
-st.set_page_config(page_title="BTC 5m Predictor", page_icon="⚡", layout="wide")
+st.set_page_config(page_title="BTC 5m Predictor", page_icon=":material/candlestick_chart:", layout="wide")
 
 st.markdown(
     """
 <style>
-.stApp { background: radial-gradient(1200px 600px at 50% -10%, #1b1440 0%, #0b0b16 55%); }
+.stApp { background: #0b0b16; }
 #MainMenu, footer, header { visibility: hidden; }
-.hero { text-align:center; padding: 2.5rem 0 1rem; }
-.hero h1 { font-size: 3.4rem; font-weight: 800; margin: 0; color: #f4f4fa; }
+.hero { text-align:center; padding: 0 0 1rem; }
+.hero h1 { font-size: clamp(1.9rem, 7vw, 3.2rem); text-wrap: balance; font-weight: 800; margin: 0; color: #f4f4fa; }
 .hero p { color:#9aa0b8; font-size:1.15rem; margin-top:.6rem; }
 .pills { display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:1rem; }
 .pill { border:1px solid #2b2b4a; background:#14142a; color:#b9bdd6; border-radius:999px;
@@ -29,17 +29,10 @@ st.markdown(
 .sub { color:#9aa0b8; font-size:.9rem; }
 .live { display:inline-block; width:9px; height:9px; border-radius:50%; background:#22e39b;
   margin-right:.4rem; }
-@keyframes pulse { 50% { opacity:.25; } }
 .disc { color:#6c7190; font-size:.78rem; text-align:center; padding:2rem 0 1rem; }
 </style>
 <div class="hero">
-  <h1>⚡ BTC 5-Minute Predictor</h1>
-  <p>Live UP / DOWN call for the current 5-minute window, built from real Binance market microstructure.</p>
-  <div class="pills">
-    <span class="pill">Order-book imbalance</span><span class="pill">Trade pressure</span>
-    <span class="pill">VWAP deviation</span><span class="pill">Volume spikes</span>
-    <span class="pill">Volatility</span><span class="pill">Tick momentum</span>
-  </div>
+  <h1>BTC 5-Minute Predictor</h1>
 </div>
 """,
     unsafe_allow_html=True,
@@ -87,7 +80,7 @@ def gauge(score):
             },
         )
     )
-    fig.update_layout(height=180, margin=dict(l=20, r=20, t=10, b=0), paper_bgcolor="rgba(0,0,0,0)")
+    fig.update_layout(height=210, margin=dict(l=30, r=30, t=30, b=10), paper_bgcolor="rgba(0,0,0,0)")
     return fig
 
 
@@ -137,7 +130,7 @@ def live_panel():
 
     secs = max(0, int((snap.interval_end - datetime.now(UTC)).total_seconds()))
     cls = "up" if snap.direction == "UP" else "down"
-    arrow = "🚀" if snap.direction == "UP" else "📉"
+    arrow = "↑" if snap.direction == "UP" else "↓"
 
     c1, c2, c3 = st.columns([1.1, 1.3, 1])
     with c1:
@@ -170,7 +163,7 @@ def live_panel():
             f"""<div class="card"><div class="label">Live track record</div>
         <div class="big">{rate}</div><div class="sub">{hits} / {len(h)} windows called correctly this session</div>
         <br><div class="label">Recent calls</div>
-        <div style="font-size:1.3rem;letter-spacing:.2em">{"".join("🟢" if x["hit"] else "🔴" for x in h[:12]) or '<span class="sub">collecting…</span>'}</div>
+        <div style="font-size:1.3rem;letter-spacing:normal">{"".join('<span class="up">●</span>' if x["hit"] else '<span class="down">●</span>' for x in h[:12]) or '<span class="sub">collecting…</span>'}</div>
         </div>""",
             unsafe_allow_html=True,
         )
