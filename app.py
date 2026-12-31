@@ -99,7 +99,7 @@ def sparkline(snap):
     fig.add_annotation(
         x=1,
         xref="paper",
-        xanchor="left",
+        xanchor="right",
         y=snap.price,
         text=f"{snap.price:,.0f}",
         showarrow=False,
@@ -111,7 +111,7 @@ def sparkline(snap):
     axis = dict(color="#8a8fb0", tickfont=dict(size=12))
     fig.update_layout(
         height=320,
-        margin=dict(l=0, r=60, t=10, b=0),
+        margin=dict(l=0, r=0, t=10, b=0),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         showlegend=False,
@@ -132,7 +132,6 @@ def live_panel():
 
     secs = max(0, int((snap.interval_end - datetime.now(UTC)).total_seconds()))
     cls = "up" if snap.direction == "UP" else "down"
-    arrow = "↑" if snap.direction == "UP" else "↓"
 
     clock = f"{secs // 60}:{secs % 60:02d}"
     st.markdown(
@@ -151,9 +150,9 @@ def live_panel():
         )
     with c2:
         st.markdown(
-            f"""<div class="card"><div class="label">Prediction · next {INTERVAL_MINUTES} min</div>
-        <div class="big {cls}">{arrow} {snap.direction}</div>
-        <div class="sub">Signal strength {snap.confidence}/99 (not a win probability)</div>
+            f"""<div class="card" title="Signal strength is not a win probability"><div class="label">Prediction · next {INTERVAL_MINUTES} min</div>
+        <div class="big {cls}">{snap.direction}</div>
+        <div class="sub">Signal strength {snap.confidence}/99</div>
         {score_bar(snap.score)}</div>""",
             unsafe_allow_html=True,
         )
@@ -188,7 +187,6 @@ def live_panel():
 live_panel()
 
 st.markdown(
-    '<div class="disc">Experimental, for research and education only. 5-minute price moves are extremely noisy '
-    "and often close to random. Not financial advice.</div>",
+    '<div class="disc">Research only. Not financial advice.</div>',
     unsafe_allow_html=True,
 )

@@ -75,6 +75,7 @@ an interpretable research baseline, not a trained production model.
 
 ## Design polish
 
+- Removed decorative arrows and icons, and helper lines that repeated what the screen already shows.
 - Compact top bar, score bar in place of the gauge, price axis with a live tag.
 - Emoji, hero paragraph and feature chips removed.
 - Flat background and cards, solid title, no glow or pulsing.
