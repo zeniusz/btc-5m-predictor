@@ -1,5 +1,5 @@
 [theme]
 base = "dark"
-backgroundColor = "#0b0b16"
-secondaryBackgroundColor = "#16162e"
-primaryColor = "#8b93ff"
+backgroundColor = "#101214"
+secondaryBackgroundColor = "#181b1e"
+primaryColor = "#7c9fd1"
