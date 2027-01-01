@@ -20,8 +20,11 @@ st.markdown(
 .topbar h1 { font-size:1.05rem; font-weight:700; color:#eef0f2; margin:0; padding:0; }
 .topbar .status { margin-left:auto; }
 .topbar + div, .topbar { margin-bottom:.4rem; }
-.card { background:#181b1e; border:1px solid #2a2e33; border-radius:8px; padding:1rem 1.2rem; min-height:9.5rem; }
-.label { color:#8d949c; font-size:.85rem; }
+.card { background:#181b1e; border:1px solid #2a2e33; border-radius:8px; padding:1rem 1.2rem; }
+.cards { display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:1rem; }
+.cards .main .big { font-size:clamp(2.2rem,3.4vw,3.2rem); }
+@media (max-width:760px) { .cards { grid-template-columns:1fr; gap:.75rem; } }
+.label { color:#a2a9b1; font-size:.85rem; }
 .big { font-size:clamp(1.6rem,2.4vw,2.4rem); white-space:nowrap; font-weight:700; color:#fff; line-height:1.2; }
 .up { color:#3fb68b; }
 .down { color:#e5675c; }
@@ -29,9 +32,9 @@ st.markdown(
 .live { display:inline-block; width:8px; height:8px; border-radius:50%; background:#3fb68b; margin-right:.4rem; }
 .bar { position:relative; height:6px; background:#2a2e33; border-radius:3px; margin-top:.8rem; }
 .bar i { position:absolute; top:0; bottom:0; border-radius:3px; }
-.bar b { position:absolute; left:50%; top:-3px; width:1px; height:12px; background:#8d949c; }
-.scale { display:flex; justify-content:space-between; color:#8d949c; font-size:.72rem; margin-top:.25rem; }
-.disc { color:#8d949c; font-size:.78rem; text-align:center; padding:1.5rem 0 1rem; }
+.bar b { position:absolute; left:50%; top:-3px; width:1px; height:12px; background:#a2a9b1; }
+.scale { display:flex; justify-content:space-between; color:#a2a9b1; font-size:.8rem; margin-top:.25rem; }
+.disc { color:#a2a9b1; font-size:.85rem; text-align:center; padding:1.5rem 0 1rem; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -91,10 +94,10 @@ def sparkline(snap):
     fig.add_hline(
         y=snap.open_price,
         line_dash="dot",
-        line_color="#8d949c",
+        line_color="#a2a9b1",
         annotation_text="window open",
         annotation_position="top left",
-        annotation_font_color="#8d949c",
+        annotation_font_color="#a2a9b1",
     )
     fig.add_annotation(
         x=1,
@@ -108,7 +111,7 @@ def sparkline(snap):
     )
     lo, hi = min(snap.closes), max(snap.closes)
     pad = (hi - lo) * 0.15 or 1
-    axis = dict(color="#8d949c", tickfont=dict(size=12))
+    axis = dict(color="#a2a9b1", tickfont=dict(size=12))
     fig.update_layout(
         height=320,
         margin=dict(l=0, r=0, t=10, b=0),
@@ -140,34 +143,22 @@ def live_panel():
         unsafe_allow_html=True,
     )
 
-    c1, c2, c3 = st.columns([1, 1.2, 1])
-    with c1:
-        st.markdown(
-            f"""<div class="card"><div class="label">Price</div>
-        <div class="big">${snap.price:,.2f}</div>
-        <div class="sub">{snap.momentum_pct:+.3f}% since window open · ${snap.open_price:,.2f}</div></div>""",
-            unsafe_allow_html=True,
-        )
-    with c2:
-        st.markdown(
-            f"""<div class="card" title="Signal strength is not a win probability"><div class="label">Prediction · next {INTERVAL_MINUTES} min</div>
+    h = st.session_state.history
+    if h:
+        hits = sum(x["hit"] for x in h)
+        record = f'<div class="big">{hits} of {len(h)}</div><div class="sub">calls right this session</div>'
+    else:
+        record = f'<div class="big">None yet</div><div class="sub">First result in {clock}</div>'
+    st.markdown(
+        f"""<div class="cards">
+        <div class="card main"><div class="label">Next {INTERVAL_MINUTES} minutes</div>
         <div class="big {cls}">{snap.direction}</div>
-        <div class="sub">Signal strength {snap.confidence}/99</div>
-        {score_bar(snap.score)}</div>""",
-            unsafe_allow_html=True,
-        )
-    with c3:
-        h = st.session_state.history
-        if h:
-            hits = sum(x["hit"] for x in h)
-            dots = "".join(f'<span class="{"up" if x["hit"] else "down"}">●</span>' for x in h[:12])
-            body = (
-                f'<div class="big">{hits / len(h) * 100:.0f}%</div>'
-                f'<div class="sub">{hits} of {len(h)} windows called correctly this session</div><div>{dots}</div>'
-            )
-        else:
-            body = f'<div class="big">No results yet</div><div class="sub">First window settles in {clock}</div>'
-        st.markdown(f'<div class="card"><div class="label">Session track record</div>{body}</div>', unsafe_allow_html=True)
+        <div class="sub">Signal strength {snap.confidence}/99, not a win probability</div>{score_bar(snap.score)}</div>
+        <div class="card"><div class="label">Price</div><div class="big">${snap.price:,.2f}</div>
+        <div class="sub">{snap.momentum_pct:+.3f}% since the window opened</div></div>
+        <div class="card"><div class="label">Results</div>{record}</div></div>""",
+        unsafe_allow_html=True,
+    )
 
     st.plotly_chart(
         sparkline(snap),
